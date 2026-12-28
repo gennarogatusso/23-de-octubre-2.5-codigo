@@ -1,0 +1,2 @@
+import { defineConfig } from 'vite';
+export default defineConfig({ base: './', publicDir: process.env.WEB_PUB || 'public', define: { __WEB__: JSON.stringify(!!process.env.WEB_PUB) }, build: { target: 'es2022', chunkSizeWarningLimit: 2000, assetsInlineLimit: process.env.WEB_PUB ? 1e6 : 0, rolldownOptions: process.env.WEB_UNO ? { output: { codeSplitting: false } } : {}, copyPublicDir: !process.env.WEB_PUB }, worker: { format: 'es' } });

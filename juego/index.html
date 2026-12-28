@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>23 de octubre</title>
+<meta name="claude:search" content="Juego 3D en primera persona para recorrer un cerro boscoso de la Patagonia, el Cerro Amigo de El Bolsón, con mouse y teclado. Tiene ciclo de día y noche, clima cambiante, linterna, celular con mapa y un panel para volar y cambiar la hora y el clima. Bosque oscuro, realista y con niebla, de estilo terror.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23000'/><rect x='7' y='2' width='2' height='12' fill='%23d8d2c4'/><rect x='4' y='5' width='8' height='2' fill='%23d8d2c4'/></svg>" />
+<link rel="stylesheet" href="/src/estilo.css" />
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="punto"></div>
+<div id="sub" aria-live="polite"></div>
+<div id="ayuda"></div>
+<div id="negro"></div>
+<section id="menu" class="capa">
+  <div class="cuerpo">
+    <h1>23 de octubre</h1>
+    <div id="carga"><div class="barra"><i></i></div><span>Cargando el bosque</span></div>
+    <nav id="principal" hidden>
+      <button id="b-crea">Recorrer el mapa</button>
+      <button id="b-seguir" class="medio" hidden>Continuar la partida vieja</button>
+      <button id="b-nueva" class="medio">Historia vieja</button>
+      <button id="b-reanudar" hidden>Volver al juego</button>
+      <button id="b-salir" hidden>Salir al menú</button>
+      <div class="fila"><span>Calidad</span><div class="ops" id="calidad" role="radiogroup" aria-label="Calidad"><button data-v="0">Baja</button><button data-v="1">Media</button><button data-v="2">Alta</button><button data-v="3">Ultra</button></div></div>
+      <button id="b-graf" class="medio">Gráficos avanzados</button>
+      <div class="fila"><label for="vol">Volumen</label><input id="vol" type="range" min="0" max="100" /></div>
+      <div class="fila"><label for="sens">Mouse</label><input id="sens" type="range" min="20" max="250" /></div>
+      <button id="b-cred" class="chico">Controles y créditos</button>
+      <button id="b-cerrar" class="chico" hidden>Cerrar el juego</button>
+    </nav>
+    <div id="graficos" hidden>
+      <div id="g-lista"></div>
+      <button id="g-aplicar" hidden>Aplicar (vuelve a cargar el bosque)</button>
+      <button id="g-volver">Volver</button>
+    </div>
+    <div id="creditos" hidden>
+      <dl><dt>W A S D</dt><dd>caminar</dd><dt>Shift</dt><dd>correr</dd><dt>Ctrl</dt><dd>agacharte (con C te quedás agachado)</dd><dt>Clic izquierdo</dt><dd>sacar una foto. Un segundo quieto</dd><dt>E</dt><dd>celular, o usar lo que tenés enfrente</dd><dt>Celular</dt><dd>clic o 1 a 4: cambiar de pantalla. Rueda: acercar el mapa y pasar fotos</dd><dt>Q</dt><dd>si te perdés, mandarle la ubicación a Lucho</dd><dt>F</dt><dd>prender o apagar la linterna</dd><dt>R</dt><dd>cambiarle las pilas. Hay más tiradas por el cerro</dd><dt>Clic derecho</dt><dd>tapar la luz: no te ven, y no ves</dd><dt>T</dt><dd>panel de trucos: volar, hora y clima</dd><dt>G</dt><dd>volar, en modo creativo</dd><dt>F3</dt><dd>rendimiento y posición</dd><dt>Esc</dt><dd>pausa</dd></dl>
+      <p>Jugalo con auriculares y a oscuras.</p>
+      <p class="letra">Mapa: © colaboradores de OpenStreetMap (ODbL). Relieve: SRTM (NASA/USGS) vía OpenTopoMap (CC-BY-SA) y Valhalla. Texturas de suelo, roca, madera y corteza: Poly Haven y ambientCG (CC0). Árboles de hoja ancha: EZ-Tree, Daniel Greenheck (MIT). Mano y ropa: MakeHuman (CC0). Auto: basado en “Beetle/Fusca (Version 1)” de soujagah en Sketchfab (CC-BY 4.0), modificado. Plantas, maderas, pasarela y cielo: Poly Haven (CC0). Choza: “Medieval shack”, OpenGameArt (CC0). Estrellas: d3-celestial, Olaf Frohn (BSD). Luna: textura de los ejemplos de Three.js. Piano: Salamander Grand Piano, Alexander Holm (CC-BY 3.0), desafinado para el juego. Sonidos: Kenney, OpenGameArt y Freesound vía FSD50K (CC0); viento de felix.blume, arroyo de gluckose, aves de kvgarlic y hojas de qubodup (CC0); búho, ranas, carpintero, lluvia, truenos y viento en los árboles: Moodist (Pixabay y CC0). Voces: Piper, voz es_MX «ald» (dominio público). Tipografías: Spectral y Roboto (OFL). Motor: Three.js (MIT). El resto de las texturas, los personajes, la vegetación y los sonidos se generaron por código.</p>
+      <p class="letra">Obra de ficción. La secta y los personajes no existen.</p>
+      <button id="b-volver" class="chico">Volver</button>
+    </div>
+  </div>
+</section>
+<section id="fin" class="capa" hidden><div><h1>23 de octubre</h1><div id="tira"></div><p>Obra de ficción. La secta y los personajes no existen.</p><button id="b-fin">Volver al menú</button></div></section>
+<div id="error" hidden></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

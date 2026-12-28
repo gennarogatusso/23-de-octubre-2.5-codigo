@@ -1,0 +1,15 @@
+// Ventana del juego: sirve los archivos desde un protocolo propio (asi andan fetch, worker y texturas sin servidor)
+const { app, BrowserWindow, protocol, net, Menu, shell } = require('electron'), path = require('path'), { pathToFileURL } = require('url'), fs = require('fs');
+app.commandLine.appendSwitch('force_high_performance_gpu'); app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required'); app.commandLine.appendSwitch('disable-renderer-backgrounding');
+if (process.env.PRUEBA_SIN_GPU) { app.commandLine.appendSwitch('enable-unsafe-swiftshader'); app.commandLine.appendSwitch('ignore-gpu-blocklist'); }
+protocol.registerSchemesAsPrivileged([{ scheme: 'juego', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
+if (!app.requestSingleInstanceLock()) app.quit();
+const raiz = path.join(__dirname, 'dist'), propios = path.join(process.env.PORTABLE_EXECUTABLE_DIR || path.dirname(app.getPath('exe')), 'mis-archivos'); // audio/ y models/ propios al lado del .exe
+app.whenReady().then(() => {
+  protocol.handle('juego', q => { const r = decodeURIComponent(new URL(q.url).pathname).replace(/^\/+/, '') || 'index.html'; for (const b of [propios, raiz]) { const f = path.normalize(path.join(b, r)); if (f.startsWith(b) && fs.existsSync(f) && fs.statSync(f).isFile()) return net.fetch(pathToFileURL(f).toString()); } return new Response('no existe', { status: 404 }); });
+  Menu.setApplicationMenu(null); const w = new BrowserWindow({ width: 1600, height: 900, fullscreen: !process.env.PRUEBA_SIN_GPU, backgroundColor: '#000000', title: '23 de octubre', icon: path.join(__dirname, 'icono.png'), show: false, webPreferences: { backgroundThrottling: false, contextIsolation: true, nodeIntegration: false } });
+  w.once('ready-to-show', () => w.show()); w.loadURL('juego://app/index.html' + (process.env.PRUEBA_SIN_GPU ? '?prueba&calidad=0' : '')); w.webContents.setWindowOpenHandler(({ url }) => { if (/^https:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  w.webContents.on('before-input-event', (e, i) => { if (i.type === 'keyDown' && i.key === 'F11') { w.setFullScreen(!w.isFullScreen()); e.preventDefault(); } if (i.type === 'keyDown' && i.key === 'F12') w.webContents.toggleDevTools(); });
+  if (process.env.PRUEBA_SIN_GPU) { w.webContents.on('console-message', d => console.log('[' + d.level + ']', d.message)); let oc = false; const t = setInterval(async () => { if (oc) return; oc = true; const l = await w.webContents.executeJavaScript('!!window.__listo').catch(() => false); if (l) { clearInterval(t); const r = await w.webContents.executeJavaScript(`(()=>{const j=window.__j;j.main.jugando=true;j.nueva(3);for(let i=0;i<30*30;i++)j.paso(1/30);j.cuadro(.016);return JSON.stringify({fase:j.fase,voces:Object.keys(j.audio.buf).length,subs:j.ui.subs,tri:j.r.info.render.triangles})})()`); console.log('RESULTADO', r); const im = await w.webContents.capturePage(); fs.writeFileSync('/tmp/exe.png', im.toPNG()); app.exit(0); } oc = false; }, 1000); }
+});
+app.on('window-all-closed', () => app.quit());
