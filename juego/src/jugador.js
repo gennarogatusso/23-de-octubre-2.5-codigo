@@ -9,7 +9,7 @@ import { U, conVM } from './mundo/materiales.js';
 export const PILA_SEG = 420;               // 7 minutos por juego de pilas
 export const LUZ = { I: 84, col: [1, .925, .79], ang: .56, dec: 1.55 };
 const ESC_L = .86, OFF_L = [0, 0, -.039]; // la linterna escaneada mira a +z
-const VC = 4.8, VR = 5.1, TAN = Math.tan(42 * Math.PI / 180);
+const VC = 2.64, VR = 5.1, TAN = Math.tan(42 * Math.PI / 180);
 export class Jugador {
   constructor(cam, esc, T, veg, col, mats) { Object.assign(this, { cam, esc, T, veg, col, mats }); this.p = new THREE.Vector3(9.4, 0, 1); this.yaw = 0; this.pitch = 0; this.vx = this.vz = 0; this.aguante = 1; this.fase = 0; this.tecla = {}; this.libre = true; this.tapado = 0; this.quiereTapar = false; this.pila = 1; this.repuesto = 1; this.prendido = true; this.osc = 0; this.temblor = 0; this.fl = 1; this.parp = 0; this.adren = false; this.velo = 0; this.t = 0; this.resp = 0; this.alPisar = () => {}; this.alRespirar = () => {}; this.altCam = 1.7; this.caida = 0; this.quieto = 0; this.sens = 1; this.ag = 0; this.agachado = false; this.py = 0; this.pm = { x: .137, y: -.185, z: -.375, cab: .38, gir: -.10 }; }
   async armar(cal) {

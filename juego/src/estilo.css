@@ -7,6 +7,8 @@ html, body { height: 100%; background: #000; overflow: hidden; color: var(--hues
 #punto.si { opacity: .75; }
 #sub { position: fixed; left: 50%; bottom: 9vh; transform: translateX(-50%); width: min(80vw, 46rem); text-align: center; font-size: clamp(18px, 2.3vh, 32px); line-height: 1.35; text-shadow: 0 0 6px #000, 0 1px 3px #000; opacity: 0; transition: opacity .25s; pointer-events: none; text-wrap: balance; }
 #sub.si { opacity: 1; }
+#aviso { position: fixed; left: 50%; top: max(5vh, env(safe-area-inset-top)); transform: translateX(-50%); width: min(88vw, 46rem); text-align: center; color: #fff; font-size: clamp(17px, 2.2vh, 30px); line-height: 1.35; text-shadow: 0 0 6px #000, 0 1px 3px #000; opacity: 0; transition: opacity .25s; pointer-events: none; text-wrap: balance; }
+#aviso.si { opacity: 1; }
 #ayuda { position: fixed; left: 4vw; bottom: 5vh; color: var(--ceniza); font-size: clamp(14px, 1.7vh, 22px); line-height: 1.6; opacity: 0; transition: opacity .8s; pointer-events: none; text-shadow: 0 0 5px #000; }
 #ayuda.si { opacity: .9; }
 #negro { position: fixed; inset: 0; background: #000; pointer-events: none; }
