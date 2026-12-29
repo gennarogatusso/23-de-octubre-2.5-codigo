@@ -5,6 +5,7 @@ import { camino, SUP } from '../mundo/terreno.js';
 import { PRUEBAS, AUTO } from '../mundo/lugares.js';
 import { V, Obra } from '../mundo/obra.js';
 import { Director } from './director.js';
+import { Vehiculo } from '../vehiculo.js';
 import { azar, clamp, angDif, acerca, suave, lerp, TAU } from '../util.js';
 import { U } from '../mundo/materiales.js';
 import { INICIO } from '../mundo/tiempo.js';
@@ -14,7 +15,7 @@ const RUMBOS = ['norte', 'noreste', 'este', 'sudeste', 'sur', 'sudoeste', 'oeste
 const REAC = ['', 'jajaja no te la puedo creer. ', 'eso. vas bien, hermano. ', 'no mires para atrás jaja. ', 'queda una. '];
 
 export class Juego {
-  constructor(w) { Object.assign(this, w); this.dir = new Director(this); this.ag = []; this.fase = 'menu'; this.fotos = 0; this.orden = [1]; this.t = 0; this.ocupado = 0; this.tens = 0; const j = this.jug; j.alPisar = (s, f, caida, pie) => { const a = j.yaw, l = pie ? .14 : -.14; this.audio.pisada(s, f, { x: j.p.x + Math.cos(a) * l, y: j.p.y + .02, z: j.p.z - Math.sin(a) * l }, { ref: 1.6, ocl: false, vol: .5 }); if (Math.random() < .35) this.audio.suena('ropa_', { vol: .07 + .07 * f, rate: .9 + Math.random() * .2 }); if (this.veg.roce(j.p.x, j.p.z)) this.audio.suena('matorral_', { vol: .16, rate: .9 + Math.random() * .3 }); this.dir.alPisar(s, j.corre); this.andaba = true; }; j.alRespirar = (ag, e) => this.audio.suena(ag ? 'jadeo_' : 'respira_', { vol: ag ? .10 + .16 * e : .05, rate: .95 + Math.random() * .1 }); j.alVapor = () => { const c = this.cam, d = new THREE.Vector3(0, -.10, -.24).applyQuaternion(c.quaternion), v = new THREE.Vector3(0, -.12, -.55).applyQuaternion(c.quaternion); this.fuego.vapor(c.position.clone().add(d), v, .055, .10, 1.5); }; j.alApagar = () => { this.audio.suena('linterna_', { vol: .25, rate: .8 }); this.ui.sub(j.repuesto > 0 ? 'Se acabaron las pilas. R: cambiarlas' : 'Se acabaron las pilas.', 4); }; j.alAgachar = () => this.audio.suena('ropa_', { vol: .22, rate: .85 }); this.hechas = []; this.lug.mun.audio = this.audio;
+  constructor(w) { Object.assign(this, w); this.dir = new Director(this); this.vehiculo = new Vehiculo(w, this); this.ag = []; this.fase = 'menu'; this.fotos = 0; this.orden = [1]; this.t = 0; this.ocupado = 0; this.tens = 0; const j = this.jug; j.alPisar = (s, f, caida, pie) => { const a = j.yaw, l = pie ? .14 : -.14; this.audio.pisada(s, f, { x: j.p.x + Math.cos(a) * l, y: j.p.y + .02, z: j.p.z - Math.sin(a) * l }, { ref: 1.6, ocl: false, vol: .5 }); if (Math.random() < .35) this.audio.suena('ropa_', { vol: .07 + .07 * f, rate: .9 + Math.random() * .2 }); if (this.veg.roce(j.p.x, j.p.z)) this.audio.suena('matorral_', { vol: .16, rate: .9 + Math.random() * .3 }); this.dir.alPisar(s, j.corre); this.andaba = true; }; j.alRespirar = (ag, e) => this.audio.suena(ag ? 'jadeo_' : 'respira_', { vol: ag ? .10 + .16 * e : .05, rate: .95 + Math.random() * .1 }); j.alVapor = () => { const c = this.cam, d = new THREE.Vector3(0, -.10, -.24).applyQuaternion(c.quaternion), v = new THREE.Vector3(0, -.12, -.55).applyQuaternion(c.quaternion); this.fuego.vapor(c.position.clone().add(d), v, .055, .10, 1.5); }; j.alApagar = () => { this.audio.suena('linterna_', { vol: .25, rate: .8 }); this.ui.sub(j.repuesto > 0 ? 'Se acabaron las pilas. R: cambiarlas' : 'Se acabaron las pilas.', 4); }; j.alAgachar = () => this.audio.suena('ropa_', { vol: .22, rate: .85 }); this.hechas = []; this.lug.mun.audio = this.audio;
     this.lz = [0, 1, 2].map(() => { const l = new THREE.PointLight(new THREE.Color(1, .40, .10), 0, 26, 2); this.esc.add(l); return l; }); const h = this.hog = new THREE.PointLight(new THREE.Color(1, .38, .09), 0, 34, 2); h.castShadow = this.cal > 0; h.shadow.mapSize.set(this.cal > 1 ? 1024 : 512, this.cal > 1 ? 1024 : 512); h.shadow.camera.near = .25; h.shadow.camera.far = 34; h.shadow.bias = -.0012; h.shadow.normalBias = .05; h.shadow.radius = 4; h.shadow.autoUpdate = false; h.shadow.needsUpdate = true; this.esc.add(h);
     const s = this.faros = new THREE.SpotLight(new THREE.Color(1, .84, .60), 0, 60, .68, .6, 1.5), L = this.lug, y = AUTO; s.position.copy(L.luces[0]).lerp(L.luces[1], .5).addScaledVector(L.adelante, .1); s.target.position.copy(s.position).addScaledVector(L.adelante, 10).add(V(0, -.9, 0)); this.esc.add(s, s.target); this.noche = new THREE.HemisphereLight(0xbfe0c8, 0x6a7a66, 0); this.esc.add(this.noche); this.amb = new THREE.AmbientLight(0xffffff, .0009); this.esc.add(this.amb);
     this.fogata = this.fuego.llama(V(cz[0] - 2.5, this.T.altura(cz[0] - 2.5, cz[1]) + .1, cz[1]), 1.5, 1.1, 16); this.fogata.on = false; this.fog2 = [.55, -.5].map((q, i) => { const f = this.fuego.llama(V(cz[0] - 2.5 + q * .6, this.fogata.p.y - .02, cz[1] + q), 1.0, 1, 6); f.on = false; return f; }); this.rastros(); this.memFotos(); }
@@ -24,12 +25,12 @@ export class Juego {
   limpiar() { this.ag.length = 0; }
   // ---------- guardado ----------
   hay() { try { return JSON.parse(localStorage.getItem(CLAVE)); } catch { return null; } }
-  guardar() { if (this.fase === 'creativo') return; const j = this.jug, g = this.g = { v: 2, sem: this.sem, fase: this.fase, fotos: this.fotos, hechas: [...this.hechas], marca: this.celu.marca, orden: this.orden, pila: Math.max(j.pila, .3), rep: j.repuesto, bid: this.lug.bid.map(b => b.usado ? 1 : 0), joven: this.jovenVisto, x: j.p.x, z: j.p.z, yaw: j.yaw, seg: this.tiempo.seg, clima: this.clima.e, msj: [...this.celu.msj], tj: this.t }; try { localStorage.setItem(CLAVE, JSON.stringify(g)); } catch {} }
+  guardar() { if (this.fase === 'creativo') return; const j = this.jug, g = this.g = { v: 2, sem: this.sem, fase: this.fase, fotos: this.fotos, hechas: [...this.hechas], marca: this.celu.marca, orden: this.orden, pila: Math.max(j.pila, .3), rep: j.repuesto, bid: this.lug.bid.map(b => b.usado ? 1 : 0), joven: this.jovenVisto, x: j.p.x, z: j.p.z, yaw: j.yaw, seg: this.tiempo.seg, clima: this.clima.e, msj: [...this.celu.msj], tj: this.t, auto: this.vehiculo?.snapshot() ?? null }; try { localStorage.setItem(CLAVE, JSON.stringify(g)); } catch {} }
   memFotos() { try { const L = JSON.parse(localStorage.getItem(FOTOS) || '[]'); this.fotosMem = L; } catch { this.fotosMem = []; } }
   borrar() { try { localStorage.removeItem(CLAVE); localStorage.removeItem(FOTOS); } catch {} this.g = null; this.celu.fotos = []; }
 
   escena0() { // deja el mundo en cero
-    this.limpiar(); this.vigia.irse(); this.vigia.expo = 0; this.encap.todosFuera(); this.joven.quitar(); this.dir.reset(); this.fogata.on = false; this.fog2.forEach(f => f.on = false); this.hog.intensity = 0; this.faros.intensity = 0; this.cielo.todos(1); this.lug.gCruz.remove(this.joven.c); this.lug.sogas.userData.oculto = false; this.marcasRitual.userData.oculto = true; this.marcasRitual.visible = false; for (const k of ['canto', 'alarma', 'motorS', 'fuegoS']) { this[k]?.parar(.2); this[k] = null; } this.ui.negro(0); this.ui.cie = 0; this.celu.cerrar(); const j = this.jug; j.adren = false; j.libre = true; j.manosVisibles = true; j.temblor = 0; j.altCam = 1.7; j.prendido = true; j.quiereTapar = false; j.tapado = 0; j.parp = 0; this.sentado = false; this.muriendo = false; this.ocupado = 0; this.jv = null; this.tSin = 0; this.audio.sinBichos = false; this.audio.vivoA = 1; this.audio.vivoT = 0; this.tens = 0; this.jug.mirandoCelu = false; this.escT = 0; this.vigCorte = 0; this.audio.duck(1, .1); this.rit = null; j.agFijo = false; j.ag = 0; j.agachado = false; this.celu.escribe = false; this.manoF = false; this.cambia = 0; this.avP = 0; U.uFalsas.value = this.fotos >= 3 ? 1 : 0;
+    this.limpiar(); this.vehiculo?.reset(); this.vigia.irse(); this.vigia.expo = 0; this.encap.todosFuera(); this.joven.quitar(); this.dir.reset(); this.fogata.on = false; this.fog2.forEach(f => f.on = false); this.hog.intensity = 0; this.faros.intensity = 0; this.cielo.todos(1); this.lug.gCruz.remove(this.joven.c); this.lug.sogas.userData.oculto = false; this.marcasRitual.userData.oculto = true; this.marcasRitual.visible = false; for (const k of ['canto', 'alarma', 'motorS', 'fuegoS']) { this[k]?.parar(.2); this[k] = null; } this.ui.negro(0); this.ui.cie = 0; this.celu.cerrar(); const j = this.jug; j.adren = false; j.libre = true; j.manosVisibles = true; j.temblor = 0; j.altCam = 1.7; j.prendido = true; j.quiereTapar = false; j.tapado = 0; j.parp = 0; this.sentado = false; this.muriendo = false; this.ocupado = 0; this.jv = null; this.tSin = 0; this.audio.sinBichos = false; this.audio.vivoA = 1; this.audio.vivoT = 0; this.tens = 0; this.jug.mirandoCelu = false; this.escT = 0; this.vigCorte = 0; this.audio.duck(1, .1); this.rit = null; j.agFijo = false; j.ag = 0; j.agachado = false; this.celu.escribe = false; this.manoF = false; this.cambia = 0; this.avP = 0; U.uFalsas.value = this.fotos >= 3 ? 1 : 0;
   }
   nueva(sem = (Math.random() * 1e9) | 0) {
     this.borrar(); this.sem = sem; const r = azar(sem); this.fotos = 0; this.hechas = []; this.jovenVisto = false; this.t = 0; this.celu.msj = []; this.celu.fotos = []; this.celu.reset(); this.tiempo.seg = INICIO; this.tiempo.act(); this.clima.reset('nubes', 70); this.lug.bid.forEach(b => { b.usado = false; b.g.userData.oculto = false; }); this.jug.pila = 1; this.jug.repuesto = 1;
@@ -39,15 +40,45 @@ export class Juego {
   }
   continuar() { const g = this.hay(); if (!g) return this.nueva(); this.cargarG(g); }
   cargarG(g) {
-    this.g = g; Object.assign(this, { sem: g.sem, fotos: g.fotos, hechas: [...g.hechas], orden: g.orden, jovenVisto: g.joven, t: g.tj }); this.escena0(); const j = this.jug, c = this.celu; c.msj = [...g.msj]; this.tiempo.seg = g.seg; this.tiempo.act(); this.clima.reset(g.clima ?? 'nubes'); c.marca = g.marca; if (!c.fotos.length && this.fotosMem?.length) this.fotosMem.forEach(f => { const im = new Image(), k = document.createElement('canvas'); k.width = 540; k.height = 720; im.onload = () => { k.getContext('2d').drawImage(im, 0, 0, 540, 720); c.sucio = true; }; im.src = f.d; c.fotos.push({ ...f, c: k }); }); c.fotos = c.fotos.filter(f => f.p !== 9 || g.fase === 'escape').filter(f => !(f.p > 0 && f.p < 9) || this.hechas.includes(f.p)); j.pila = g.pila; j.repuesto = g.rep; this.lug.bid.forEach((b, i) => { b.usado = !!g.bid[i]; b.g.userData.oculto = b.usado; }); j.ponerEn(g.x, g.z, g.yaw); U.uFalsas.value = this.fotos >= 3 ? 1 : 0; j.prendido = this.tiempo.osc > .4; this.listoMundo?.(); this.fase = 'explora'; if (g.fase === 'subir') this.fase = 'subir'; else if (g.fase === 'escape') { this.armarRitual(); this.empezarEscape(true); } this.dir.prox = this.dir.t + 14; }
+    this.g = g; Object.assign(this, { sem: g.sem, fotos: g.fotos, hechas: [...g.hechas], orden: g.orden, jovenVisto: g.joven, t: g.tj }); this.escena0(); if (g.auto) this.vehiculo.restaurar(g.auto); const j = this.jug, c = this.celu; c.msj = [...g.msj]; this.tiempo.seg = g.seg; this.tiempo.act(); this.clima.reset(g.clima ?? 'nubes'); c.marca = g.marca; if (!c.fotos.length && this.fotosMem?.length) this.fotosMem.forEach(f => { const im = new Image(), k = document.createElement('canvas'); k.width = 540; k.height = 720; im.onload = () => { k.getContext('2d').drawImage(im, 0, 0, 540, 720); c.sucio = true; }; im.src = f.d; c.fotos.push({ ...f, c: k }); }); c.fotos = c.fotos.filter(f => f.p !== 9 || g.fase === 'escape').filter(f => !(f.p > 0 && f.p < 9) || this.hechas.includes(f.p)); j.pila = g.pila; j.repuesto = g.rep; this.lug.bid.forEach((b, i) => { b.usado = !!g.bid[i]; b.g.userData.oculto = b.usado; }); j.ponerEn(g.x, g.z, g.yaw); U.uFalsas.value = this.fotos >= 3 ? 1 : 0; j.prendido = this.tiempo.osc > .4; this.listoMundo?.(); this.fase = 'explora'; if (g.fase === 'subir') this.fase = 'subir'; else if (g.fase === 'escape') { this.armarRitual(); this.empezarEscape(true); } this.dir.prox = this.dir.t + 14; }
 
   // ---------- 6.1 llegada ----------
   intro() {
-    const j = this.jug, L = this.lug, a = this.audio; this.fase = 'intro'; j.ponerEn(L.puerta.x, L.puerta.z, Math.atan2(-L.adelante.x, -L.adelante.z) - .25); this.listoMundo?.(); j.prendido = false; j.fl = 0; j.libre = false; j.manosVisibles = false; this.ui.negro(1); this.faros.intensity = 90; const pa = { x: L.auto.position.x, y: L.auto.position.y + .6, z: L.auto.position.z }; this.motorS = a.suena('motor', { pos: pa, vol: .7, bucle: 1, ref: 1.6, ocl: false }); this.intLuz = true;
-    this.en(1.8, () => { this.motorS.parar(.12); a.suena('motor_apaga', { pos: pa, vol: .8, ref: 1.6, ocl: false }); }); this.en(4.0, () => a.suena('puerta_abre', { pos: pa, vol: .8, ref: 1.6, ocl: false })); this.en(4.9, () => a.pisada(SUP.ripio, 1, { ...L.puerta })); this.en(5.4, () => a.pisada(SUP.ripio, 1, { ...L.puerta })); this.en(6.0, () => { a.suena('puerta_cierra', { pos: pa, vol: .9, ref: 1.6, ocl: false }); this.ui.negro(0, 1.6); });
-    this.en(8.6, () => { this.faros.intensity = 0; }); this.en(9.4, () => { j.manosVisibles = true; j.libre = true; });
-    this.en(11.3, () => { this.mensaje(INVITA, 12); });
-    this.en(19.5, () => { a.suena('voz_mamadas', { vol: .85 }); this.ui.sub('Este pinche cabrón está hablando mamadas.', 3.6); }); this.en(24.5, () => { this.fase = 'explora'; this.mensaje(PRUEBAS[1].pista, 8); this.ui.ayuda(true); this.guardar(); });
+    const j = this.jug, L = this.lug, a = this.audio;
+    this.fase = 'cinematica';
+    j.ponerEn(L.puerta.x, L.puerta.z, Math.atan2(-L.adelante.x, -L.adelante.z));
+    this.listoMundo?.();
+    j.prendido = false; j.fl = 0; j.libre = false; j.manosVisibles = false;
+    this.ui.negro(0, .15);
+    this.intLuz = true;
+    this.vehiculo.iniciarCinematica();
+    const pa = { x: L.auto.position.x, y: L.auto.position.y + .6, z: L.auto.position.z };
+    this.motorS = a.suena('motor', { pos: pa, vol: .7, bucle: 1, ref: 2.4, ocl: false });
+  }
+  salirVehiculo() {
+    if (!this.vehiculo?.ocupado) return false;
+    if (!this.vehiculo.salir()) {
+      this.ui.sub(this.vehiculo.modo === 'cinematica' ? 'Esperá a que termine la secuencia.' : 'Frená el auto para poder bajar.', 2.8);
+      return true;
+    }
+    const L = this.lug, j = this.jug, a = this.audio;
+    const pa = { x: L.auto.position.x, y: L.auto.position.y + .6, z: L.auto.position.z };
+    this.motorS?.parar(.2); this.motorS = null;
+    a.suena('puerta_abre', { pos: pa, vol: .8, ref: 1.6, ocl: false });
+    a.suena('motor_apaga', { pos: pa, vol: .55, ref: 2, ocl: false });
+    this.faros.intensity = 0;
+    this.fase = 'explora';
+    j.libre = true; j.manosVisibles = true; j.prendido = this.tiempo.osc > .4;
+    this.listoMundo?.();
+    this.mensaje(INVITA, 12);
+    this.en(5.5, () => {
+      if (this.fase !== 'explora') return;
+      this.mensaje(PRUEBAS[1].pista, 8);
+      this.ui.ayuda(true);
+      this.guardar();
+    });
+    this.guardar();
+    return true;
   }
   saltarIntro() { if (this.fase !== 'intro' || this.t < .6) return; const m = this.celu.msj.length; this.limpiar(); this.motorS?.parar(.2); this.ui.negro(0, .5); this.faros.intensity = 0; const j = this.jug; j.manosVisibles = j.libre = true; j.prendido = this.tiempo.osc > .4; if (!m) this.celu.mensaje(INVITA); this.fase = 'explora'; this.en(.6, () => { this.mensaje(PRUEBAS[1].pista, 8); this.ui.ayuda(true); this.guardar(); }); }
   mensaje(t, seg = 7) { this.audio.suena('vibra', { vol: .5 }); this.celu.mensaje(t); this.en(.7, () => { if (this.celu.modo !== 'camara') this.celu.abrir(0, seg); }); }
@@ -165,7 +196,7 @@ export class Juego {
   objetivo() {
     if (this.muriendo || this.sentado || !this.jug.libre) return null; const j = this.jug, m = (x, z, r, an = .75) => { const dx = x - j.p.x, dz = z - j.p.z, d = Math.hypot(dx, dz); return d < r && (d < .55 || Math.abs(angDif(Math.atan2(-dx, -dz), j.yaw)) < an) ? d : 0; }; for (const b of this.lug.bid) if (!b.usado && m(b.x, b.z, 1.9)) return { k: 'pilas', b }; if (this.fase === 'escape' && m(this.lug.auto.position.x, this.lug.auto.position.z, 3.4, 1.2)) return { k: 'auto' }; if (m(this.lug.cuaderno.x, this.lug.cuaderno.z, 1.7)) return { k: 'cuaderno' }; if (m(this.lug.piano.x, this.lug.piano.z, 1.6)) return { k: 'piano' }; return null;
   }
-  usar(solo = false) { const o = solo ? null : this.objetivo(), c = this.celu, a = this.audio; if (!o) { if (this.fase === 'menu' || this.muriendo || this.sentado || this.fase === 'intro' && !c.arriba) return; if (c.arriba) c.cerrar(); else c.abrir(c.nuevo ? 0 : c.pag); if (c.nuevo) c.nuevo = false; return; } if (o.k === 'pilas') { o.b.usado = true; o.b.g.userData.oculto = true; const j = this.jug; j.repuesto++; a.suena('pilas', { vol: .55, rate: 1.1 }); this.ui.sub(`Pilas. Tenés ${j.repuesto} de repuesto.`, 2.4); if (j.pila <= 0) this.en(1, () => this.cambiarPilas()); } else if (o.k === 'auto') this.final(); else if (o.k === 'cuaderno') { a.suena('papel', { vol: .5 }); this.ui.sub('Nombres tachados… El último, sin tachar: Lucho.', 5); } else if (o.k === 'piano') this.audio.suena('piano_nota_', { pos: this.lug.piano, vol: 1, ref: 2, rev: .4 }); }
+  usar(solo = false) { if (this.vehiculo?.ocupado) { if (!solo) this.salirVehiculo(); return; } const o = solo ? null : this.objetivo(), c = this.celu, a = this.audio; if (!o) { if (this.fase === 'menu' || this.muriendo || this.sentado || this.fase === 'intro' && !c.arriba) return; if (c.arriba) c.cerrar(); else c.abrir(c.nuevo ? 0 : c.pag); if (c.nuevo) c.nuevo = false; return; } if (o.k === 'pilas') { o.b.usado = true; o.b.g.userData.oculto = true; const j = this.jug; j.repuesto++; a.suena('pilas', { vol: .55, rate: 1.1 }); this.ui.sub(`Pilas. Tenés ${j.repuesto} de repuesto.`, 2.4); if (j.pila <= 0) this.en(1, () => this.cambiarPilas()); } else if (o.k === 'auto') this.final(); else if (o.k === 'cuaderno') { a.suena('papel', { vol: .5 }); this.ui.sub('Nombres tachados… El último, sin tachar: Lucho.', 5); } else if (o.k === 'piano') this.audio.suena('piano_nota_', { pos: this.lug.piano, vol: 1, ref: 2, rev: .4 }); }
 
   // ---------- paso de logica ----------
   /** saca todo lo que persigue o asusta */
@@ -177,6 +208,21 @@ export class Juego {
   relojPaso(dt, k) { const h = this.tr?.hora ?? 1; if (h === 0) this.tiempo.act(); else this.tiempo.paso(dt, h === 2 ? 1 : k); }
   paso(dt) {
     this.t += dt; const j = this.jug, a = this.audio; for (let i = 0; i < this.ag.length; i++) if (this.ag[i].t <= this.t) { const f = this.ag.splice(i, 1)[0].f; i = -1; f(); } if (this.fase === 'menu') return; if (this.fase === 'creativo') return this.pasoCreativo(dt);
+    if (this.vehiculo?.ocupado) {
+      this.vehiculo.paso();
+      if (this.vehiculo.modo === 'jugador' && this.fase === 'cinematica') {
+        this.fase = 'conduccion';
+        this.ui.sub('W/S acelerar y frenar · A/D girar · Espacio freno · E bajar con el auto detenido', 8);
+      }
+      j.t += dt;
+      this.relojPaso(dt, null);
+      this.clima.paso(dt, this);
+      if (a.obj) a.obj = { drone_bosque: 0, drone_peligro: 0, cuerdas: 0, persecucion: 0 };
+      a.piano = 0;
+      a.paso(dt, j, null, this.T, 0);
+      this.ui.punto(false);
+      return;
+    }
     if (!this.sentado) j.paso(dt); else { j.t += dt; j.yaw = this.yaw0 + clamp(angDif(j.yaw, this.yaw0), -1.5, 1.5); } { const f = this.fase, e = this.tiempo.elS; this.relojPaso(dt, f === 'intro' ? 1 : f === 'escape' || f === 'final' || f === 'fin' || this.rit?.e > 0 ? .5 : f === 'subir' && e > -11.5 ? 75 : null); if (f === 'subir' && !this.rit) { this.ritT = (this.ritT ?? 1) - dt; if (this.ritT < 0 && this.tiempo.osc > .93) { this.armarRitual(); this.guardar(); } } } this.linternaPaso(dt); this.clima.paso(dt, this); this.lug.mun.paso(dt, j, this); if (j.chocaBajo && j.velo < .6 && (this.avB ?? -9) < this.t - 6) { this.avB = this.t; this.ui.sub('Ctrl: agacharte', 2.4); } this.celu.paso(dt); this.pasoCamara(dt); j.mirandoCelu = this.celu.arriba; j.temblor = acerca(j.temblor, this.vigia.expo > 3 ? (this.vigia.expo - 3) / 3 * .8 : 0, 4, dt);
     if (j.velo < .1 && this.andaba) { this.andaba = false; this.dir.alParar(j.sup); } if (!this.muriendo) { this.vigia.paso(dt); if (this.muriendo) return; this.jovenPaso(dt); this.dir.paso(dt); this.ritualPaso(dt); this.escapePaso(dt); } if (this.muriendo && this.vigia.on) this.vigia.expo = Math.max(this.vigia.expo, 5); this.encap.paso(dt);
     if (this.pianoSolo && Math.hypot(j.p.x + 222, j.p.z + 535) > 11) { this.pianoSolo = false; a.suena('piano_nota_2', { pos: this.lug.piano, vol: 1.5, ref: 5, rev: .7, ocl: false }); }
