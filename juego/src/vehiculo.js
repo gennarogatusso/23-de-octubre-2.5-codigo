@@ -182,6 +182,7 @@ export class Vehiculo {
       const wz = z - u * s + v * c;
       const suelo = this.T.suelo(wx, wz, this.auto.position.y)[0];
       const prueba = { x: wx, z: wz };
+      this.col.bajo = null;
       this.col.resolver(prueba, .32, suelo, 1.35);
       if (Math.hypot(prueba.x - wx, prueba.z - wz) > .07) return false;
     }
@@ -322,7 +323,11 @@ export class Vehiculo {
     if (!s || !Number.isFinite(s.x) || !Number.isFinite(s.z)) return;
     for (const q of this.colInicial) q.on = false;
     this.auto.position.set(s.x, Number.isFinite(s.y) ? s.y : this.inicial.posicion.y, s.z);
-    this.auto.rotation.set(s.rx || 0, s.ry || this.inicial.rotacion.y, s.rz || 0);
+    this.auto.rotation.set(
+      Number.isFinite(s.rx) ? s.rx : 0,
+      Number.isFinite(s.ry) ? s.ry : this.inicial.rotacion.y,
+      Number.isFinite(s.rz) ? s.rz : 0
+    );
     this.colActual = this.col.caja(this.auto.position.x, this.auto.position.z, .86, 2.15, this.auto.rotation.y, 1.4);
     this.lug.autoCol = this.colActual;
     this._refs();
